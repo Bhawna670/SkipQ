@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkipQ Dashboard</title>
+  <style>
+    :root { --bg:#08080c; --panel:#13131a; --border:#262633; --text:#f4f4f8;
+            --muted:#8b8b9e; --red:#ff4757; --blue:#4da3ff; --green:#2ed573; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--text); }
+    header { display:flex; justify-content:space-between; align-items:center;
+             padding:18px 28px; background:var(--panel); border-bottom:2px solid var(--red); }
+    header a { color:var(--blue); text-decoration:none; font-size:14px; }
+    .logo { font-size:24px; font-weight:800; } .logo span { color:var(--red); }
+    main { max-width:1100px; margin:26px auto; padding:0 20px; display:grid; gap:20px;
+           grid-template-columns:repeat(4,1fr); }
+    .box { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:22px; }
+    .span2 { grid-column:span 2; } .span4 { grid-column:1 / -1; }
+    h2 { margin:0 0 14px; font-size:16px; }
+    h2 small { display:block; color:var(--muted); font-weight:400; font-size:12px; margin-top:3px; }
+    .stat { text-align:center; }
+    .stat .num { font-size:30px; font-weight:800; color:var(--blue); }
+    .stat .lbl { color:var(--muted); font-size:13px; margin-top:4px; }
+    .row { display:flex; justify-content:space-between; align-items:center;
+           padding:9px 0; border-bottom:1px dashed var(--border); gap:10px; }
+    .meter { flex:1; height:8px; background:var(--border); border-radius:4px; overflow:hidden; max-width:120px; }
+    .meter div { height:100%; background:linear-gradient(90deg,var(--blue),var(--green)); }
+    .tag { color:var(--blue); font-weight:700; font-size:14px; }
+    .cluster { padding:14px; border-radius:12px; background:var(--bg); border:1px solid var(--border); }
+    .cluster b { color:var(--green); } .cluster.occ b { color:var(--red); }
+    .chips span { display:inline-block; margin:4px 4px 0 0; padding:4px 10px;
+                  border-radius:20px; background:var(--panel); border:1px solid var(--border); font-size:13px; }
+    svg { width:100%; height:200px; display:block; }
+    @media (max-width:800px) { main { grid-template-columns:1fr 1fr; } .span2 { grid-column:1 / -1; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Skip<span>Q</span> Dashboard</div>
+    <a href="/">← Back to SkipQ</a>
+  </header>
+
+  <main>
+    <div class="box stat"><div class="num" id="sDays">-</div><div class="lbl">Days of data</div></div>
+    <div class="box stat"><div class="num" id="sAvg">-</div><div class="lbl">Average per day</div></div>
+    <div class="box stat"><div class="num" id="sMax">-</div><div class="lbl">Best day</div></div>
+    <div class="box stat"><div class="num" id="sTotal">-</div><div class="lbl">Total revenue</div></div>
+
+    <div class="box span4">
+      <h2>Daily revenue<small>Data Analytics: descriptive statistics</small></h2>
+      <svg id="chart" viewBox="0 0 800 200" preserveAspectRatio="none"></svg>
+    </div>
+
+    <div class="box span2">
+      <h2>Top items<small>DBMS: GROUP BY</small></h2>
+      <div id="top"></div>
+    </div>
+
+    <div class="box span2">
+      <h2>Bought together<small>DWDM: Apriori (confidence)</small></h2>
+      <div id="rules"></div>
+    </div>
+
+    <div class="box span4">
+      <h2>Customer clusters<small>Data Analytics: K-means (snapshot)</small></h2>
+      <div class="cluster"><b>Regulars</b>
+        <div class="chips"><span>Rahul</span><span>Priya</span><span>Aman</span><span>Sneha</span><span>Vikas</span><span>Neha</span><span>Karan</span><span>Pooja</span></div></div>
+      <br>
+      <div class="cluster occ"><b>Occasional</b>
+        <div class="chips"><span>n</span><span>abc</span><span>Aniket</span><span>g</span></div></div>
+    </div>
+  </main>
+
+  <script>
+    async function load() {
+      const report = await (await fetch("/report")).json();
+      const rules  = await (await fetch("/rules")).json();
+
+      const vals = report.daily.map(d => d.revenue);
+      const total = vals.reduce((s, v) => s + v, 0);
+      const max = Math.max(...vals);
+      document.getElementById("sDays").textContent = vals.length;
+      document.getElementById("sAvg").textContent = "₹" + Math.round(total / vals.length);
+      document.getElementById("sMax").textContent = "₹" + max;
+      document.getElementById("sTotal").textContent = "₹" + total;
+
+      // line chart
+      const W = 800, H = 200, pad = 10;
+      const pts = vals.map((v, i) => [
+        pad + i * (W - 2 * pad) / Math.max(vals.length - 1, 1),
+        H - pad - v / max * (H - 2 * pad)
+      ]);
+      const line = pts.map(p => p.join(",")).join(" ");
+      const area = pad + "," + H + " " + line + " " + (W - pad) + "," + H;
+      document.getElementById("chart").innerHTML =
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#4da3ff" stop-opacity="0.45"/>' +
+        '<stop offset="1" stop-color="#4da3ff" stop-opacity="0"/></linearGradient></defs>' +
+        '<polygon points="' + area + '" fill="url(#g)"/>' +
+        '<polyline points="' + line + '" fill="none" stroke="#4da3ff" stroke-width="2.5"/>';
+
+      // top items
+      const topMax = Math.max(...report.top.map(t => t.units));
+      document.getElementById("top").innerHTML = report.top.map(t =>
+        '<div class="row"><span>' + t.name + '</span>' +
+        '<div class="meter"><div style="width:' + (t.units / topMax * 100) + '%"></div></div>' +
+        '<span class="tag">' + t.units + '</span></div>'
+      ).join("");
+
+      // rules
+      document.getElementById("rules").innerHTML = rules.map(r =>
+        '<div class="row"><span>' + r.rule + '</span>' +
+        '<div class="meter"><div style="width:' + r.confidence * 100 + '%"></div></div>' +
+        '<span class="tag">' + Math.round(r.confidence * 100) + '%</span></div>'
+      ).join("");
+    }
+  load().catch(function (e) {
+  document.body.insertAdjacentHTML("beforeend",
+    '<p style="color:#ff4757;padding:20px">Error: ' + e.message + '</p>');
+});
+  </script>
+</body>
+</html>

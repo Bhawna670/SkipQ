@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkipQ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">Skip<span>Q</span></div>
+    <div class="tagline">Order food. Skip the queue.</div>
+  </header>
+
+  <section class="hero">
+    <h1>Hungry? <span>Skip</span> the line.</h1>
+    <p>Pick your food and we'll have it ready when you arrive.</p>
+  </section>
+
+  <main class="layout">
+
+    <section>
+      <h2>Menu</h2>
+      <button type="button" id="sortBtn">Sort by price</button>
+      <div class="menu" id="menu"></div>
+    </section>
+
+    <aside class="cart-panel">
+      <h2>Your Order</h2>
+
+      <form>
+        <label for="name">Your Name</label>
+        <input type="text" id="name" name="name" placeholder="e.g. Rahul">
+
+        <label for="item">Item</label>
+        <select id="item" name="item"></select>
+
+        <label for="qty">Quantity</label>
+        <input type="number" id="qty" name="qty" min="1" value="1">
+
+        <button type="submit" class="primary">Add to Cart</button>
+      </form>
+
+      <ul id="cart"></ul>
+      <p class="total">Total: ₹<span id="total">0</span></p>
+      <hr>
+<h2>Best Combo</h2>
+<label for="budget">Your budget (₹)</label>
+<input type="number" id="budget" min="1" value="100">
+<button type="button" id="comboBtn" class="primary">Find Best Combo</button>
+<p id="comboResult"></p>
+    </aside>
+    <button type="button" id="place-order" class="primary">Place Order</button>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
