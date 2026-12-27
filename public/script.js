@@ -3,17 +3,19 @@ const cartList = document.getElementById("cart");
 const totalSpan = document.getElementById("total");
 const orderBtn = document.getElementById("place-order");
 
-// a message line under the button
 const message = document.createElement("p");
 orderBtn.after(message);
 
 let menu = [];
 let cart = {};
 
-async function loadMenu() {
-  const response = await fetch("/menu");
+async function loadMenu(url) {
+  const response = await fetch(url);
   menu = await response.json();
+  renderMenu();
+}
 
+function renderMenu() {
   const menuDiv = document.getElementById("menu");
   const select = document.getElementById("item");
   menuDiv.innerHTML = "";
@@ -66,15 +68,12 @@ form.addEventListener("submit", function (event) {
 orderBtn.addEventListener("click", async function () {
   message.textContent = "Sending order...";
   try {
+    const name = document.getElementById("name").value.trim();
     const response = await fetch("/order", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: document.getElementById("name").value, cart: cart })
+      body: JSON.stringify({ name: name, items: cart })
     });
-    if (response.status === 404) {
-      message.textContent = "404: the server has no /order route";
-      return;
-    }
     const data = await response.json();
     if (!response.ok) {
       message.textContent = data.error;
@@ -102,10 +101,8 @@ document.getElementById("comboBtn").addEventListener("click", async function () 
   }
 });
 
-document.getElementById("sortBtn").addEventListener("click", async function () {
-  const response = await fetch("/menu?sort=price");
-  menu = await response.json();
-  renderMenu();
+document.getElementById("sortBtn").addEventListener("click", function () {
+  loadMenu("/menu?sort=price");
 });
 
-loadMenu();
+loadMenu("/menu");
