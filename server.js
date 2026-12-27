@@ -142,6 +142,10 @@ app.get("/rules", async function (req, res) {
   }
 });
 
+app.get("/", function (req, res) {
+  res.redirect("/index.html");
+});
+
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, function () {
   console.log("SkipQ running on port " + PORT);
