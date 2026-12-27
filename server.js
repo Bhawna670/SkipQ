@@ -25,7 +25,7 @@ app.get("/menu", async function (req, res) {
     res.json(list);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Database error" });
+    res.status(500).json({ error: "res.status(500).json({ error: err.code, message: err.message, host_set: !!process.env.DB_HOST, ssl: process.env.DB_SSL });" });
   }
 });
 
