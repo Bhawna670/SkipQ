@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkipQ Login</title>
+  <style>
+    body { background:#0b0b0f; color:#f2f2f5; font-family:Arial; display:flex; justify-content:center; padding-top:80px; }
+    form { background:#16161d; padding:24px; border-radius:14px; width:280px; }
+    input, button { width:100%; box-sizing:border-box; padding:10px; margin-top:10px; border-radius:8px; border:1px solid #2a2a35; }
+    button { background:#e53935; color:white; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <form id="f">
+    <h2>SkipQ Login</h2>
+    <input id="u" placeholder="Username" required>
+    <input id="p" type="password" placeholder="Password" required>
+    <button value="/login">Log in</button>
+    <button value="/register">Register</button>
+    <p id="msg"></p>
+  </form>
+  <script>
+    document.getElementById("f").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const res = await fetch(e.submitter.value, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: document.getElementById("u").value, password: document.getElementById("p").value })
+      });
+      const data = await res.json();
+      if (!res.ok) { document.getElementById("msg").textContent = data.error; return; }
+      location.href = data.role === "admin" ? "/dashboard.html" : "/index.html";
+    });
+  </script>
+</body>
+</html>

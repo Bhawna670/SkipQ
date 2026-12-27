@@ -16,6 +16,7 @@ const db = mysql.createPool({
 
 app.use(express.static("public"));
 app.use(express.json());
+app.use(require("./auth")(db));
 
 app.get("/menu", async function (req, res) {
   try {
